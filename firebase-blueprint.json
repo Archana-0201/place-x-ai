@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and adaptive learning settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique user ID" },
+        "email": { "type": "string", "description": "The user's email address" },
+        "displayName": { "type": "string", "description": "Name of the student" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "learningPreferences": {
+          "type": "object",
+          "properties": {
+            "pace": { "type": "string", "enum": ["slow", "medium", "fast"] },
+            "style": { "type": "string", "enum": ["visual", "textual", "interactive"] },
+            "interests": { "type": "string" }
+          }
+        },
+        "streakCount": { "type": "integer" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Uploaded or pasted text study resource",
+      "type": "object",
+      "properties": {
+        "materialId": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "charCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["materialId", "userId", "title", "content", "createdAt"]
+    },
+    "Summary": {
+      "title": "Summary",
+      "description": "AI generated summary of a study material",
+      "type": "object",
+      "properties": {
+        "summaryId": { "type": "string" },
+        "materialId": { "type": "string" },
+        "userId": { "type": "string" },
+        "markdown": { "type": "string" },
+        "keyConcepts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["summaryId", "materialId", "userId", "markdown", "createdAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "AI generated flashcard for quick reviews",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "string" },
+        "materialId": { "type": "string" },
+        "userId": { "type": "string" },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "mnemonic": { "type": "string" },
+        "box": { "type": "integer" },
+        "nextReview": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardId", "materialId", "userId", "front", "back"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "AI generated assessment with multiple questions",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "materialId": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "questionText": { "type": "string" },
+              "options": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "correctAnswerIndex": { "type": "integer" },
+              "explanation": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "materialId", "userId", "title", "questions", "createdAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student's attempt details for tracking performance",
+      "type": "object",
+      "properties": {
+        "attemptId": { "type": "string" },
+        "quizId": { "type": "string" },
+        "userId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "answers": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "strengths": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "weaknesses": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["attemptId", "quizId", "userId", "score", "totalQuestions", "completedAt"]
+    },
+    "Recommendation": {
+      "title": "Recommendation",
+      "description": "AI adaptive study suggestion based on metrics",
+      "type": "object",
+      "properties": {
+        "recId": { "type": "string" },
+        "userId": { "type": "string" },
+        "focusAreas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "suggestedActions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reasoning": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recId", "userId", "focusAreas", "suggestedActions", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Student root profile document"
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": "StudyMaterial",
+      "description": "Pasted or generated study document"
+    },
+    "/users/{userId}/materials/{materialId}/summaries/{summaryId}": {
+      "schema": "Summary",
+      "description": "Summary models of the study material"
+    },
+    "/users/{userId}/materials/{materialId}/flashcards/{cardId}": {
+      "schema": "Flashcard",
+      "description": "Individual flashcards of the material"
+    },
+    "/users/{userId}/materials/{materialId}/quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Assessment quiz created for this material"
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": "QuizAttempt",
+      "description": "User quiz attempt history"
+    },
+    "/users/{userId}/recommendations/{recId}": {
+      "schema": "Recommendation",
+      "description": "Generated recommendations for adaptive learning"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AI Personalized Study Assistant",
+  "description": "AI-powered study assistant generating summaries, flashcards, interactive quizzes, and adaptive recommendations from study materials with integrated performance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
